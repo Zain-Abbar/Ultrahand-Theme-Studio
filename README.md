@@ -1,5 +1,5 @@
 # Ultrahand Theme Studio
-
+(To install download the index.html file raw and open it)
 A visual theme maker for the **Ultrahand Overlay** on a modded Nintendo Switch. Click any part of a live preview to change its colour, then export a theme that's ready to copy to your SD card.
 
 It runs in your browser, so it works on Windows, macOS, Linux, ChromeOS, and even phones and tablets. Nothing to install.
