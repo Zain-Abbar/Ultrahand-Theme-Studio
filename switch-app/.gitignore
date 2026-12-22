@@ -1,0 +1,8 @@
+build/
+*.elf
+*.nacp
+*.nro
+*.nso
+*.map
+uts_pc
+sdmc/

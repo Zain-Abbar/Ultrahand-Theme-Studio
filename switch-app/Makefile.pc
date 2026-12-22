@@ -1,0 +1,10 @@
+# Desktop build for testing the interface without a Switch.
+# Needs SDL2 development files (for example: sudo apt install libsdl2-dev).
+# The program uses ./sdmc/ as a pretend SD card.
+CXX      ?= g++
+CXXFLAGS ?= -std=gnu++17 -O2 -Wall -fno-rtti -fno-exceptions
+uts_pc: source/main.cpp source/theme_keys.hpp
+	$(CXX) $(CXXFLAGS) -Iinclude source/main.cpp `sdl2-config --cflags --libs` -lm -o $@
+	mkdir -p sdmc/config/ultrahand/themes
+clean:
+	rm -f uts_pc

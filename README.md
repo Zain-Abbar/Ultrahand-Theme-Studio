@@ -8,6 +8,10 @@ It runs in your browser, so it works on Windows, macOS, Linux, ChromeOS, and eve
 
 ![Ultrahand Theme Studio](docs/screenshot.png)
 
+## Now on your Switch too
+
+There's also a **Switch app** that edits every Ultrahand theme setting right on the console and applies it with one button. Get `UltrahandThemeStudio.nro` from the [Releases page](https://github.com/Zain-Abbar/Ultrahand-Theme-Studio/releases), and see [switch-app/](switch-app/) for details.
+
 ## Features
 
 - **Live, clickable preview.** Click the logo, a menu row, a slider, the clock or anything else, and its colours open in the editor. You can also move through the preview with the arrow keys, Enter and Esc, just like on the Switch.
@@ -62,6 +66,10 @@ The whole app is one file: `index.html`. Download it and open it in any modern b
 - Theme setting names follow recent Ultrahand releases. If your version doesn't recognise a setting, Ultrahand uses its own default for that one, so nothing breaks.
 - The preview is a close approximation. Fonts and spacing on the Switch will look slightly different.
 - Saved themes live in your browser's local storage on that device. Export a theme to keep a copy for good.
+
+## Also by us
+
+- [Sphaira Theme Studio](https://zain-abbar.github.io/Sphaira-Theme-Studio/): the same kind of tool for the Sphaira homebrew menu.
 
 ## Credits
 
