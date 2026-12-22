@@ -25,7 +25,7 @@ There's also a **Switch app** that edits every Ultrahand theme setting right on 
   - Contrast warnings, with a "Make readable" fix.
   - **Generate matching palette**, which builds a whole theme from one colour.
 - **Eight presets:** Midnight Neon, Default, Pure OLED, Sakura, Arctic, Ember, Sunset and Pocket Green.
-- **Every slider colour:** filled part, empty part, knob, knob border and knob-while-adjusting, plus the scrollbar colours.
+- **Every theme setting Ultrahand reads:** all 109, in 12 groups (including notifications and the Switch 2 style colours), taken from Ultrahand's own source. Exported themes match the Switch app exactly.
 - **Undo/redo with full history:** reset a single setting, revert to your last save, or duplicate a theme to make variations.
 - **Auto-save:** your work is kept in the browser. **Save** (Ctrl+S) stores themes under "My themes".
 - **Import:** open or paste an existing `theme.ini` to keep editing it. Settings the studio doesn't recognise are kept.

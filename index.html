@@ -82,26 +82,28 @@ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height
 .game.dark{background:#000}
 .ov{position:absolute;left:0;top:0;bottom:0;width:35%;display:flex;flex-direction:column;font-size:2.3cqi;line-height:1.3}
 .hd{padding:6% 7% 3%;position:relative}
-.logo{font-weight:600;font-size:2.05em;letter-spacing:-.01em;display:inline-block}
+.logo{font-weight:600;font-size:1.8em;letter-spacing:-.01em;display:inline-block}
 .logo span{display:inline-block}
 @keyframes wave{from{color:var(--d1)}to{color:var(--d2)}}
 .ver{font-size:.85em;margin-top:.2em;display:inline-block}
-.stat{position:absolute;right:7%;top:6%;text-align:right;font-size:.8em;line-height:1.3}
-.stat span{display:block}
+.wid{position:absolute;right:4%;top:5%;padding:.3em .5em;border-radius:.4em;border:max(1px,.15cqi) solid;font-size:.7em;line-height:1.35;display:grid;grid-template-columns:auto auto;gap:0 .8em;text-align:right}
+.wid .clk{grid-column:1/-1;font-size:1.25em}
+.notif{position:absolute;left:4%;right:4%;top:1.5%;border-radius:.5em;border:max(1px,.2cqi) solid;padding:.6em .8em;z-index:3;box-shadow:0 .4em 1em rgba(0,0,0,.45);display:grid;gap:.25em;font-size:.9em}
+.notif b{display:flex;justify-content:space-between;font-weight:600}.notif small{font-weight:400}
 .sep{height:max(1px,.15cqi);margin:0 7%}
 .list{flex:1;min-height:0;padding:1% 0;overflow:hidden}
-.cat{padding:3% 7% 1%;font-size:.85em}
+.cat{padding:3% 7% 1%;font-size:.85em;display:flex;align-items:center;gap:.45em}.cat i{width:max(2px,.35cqi);height:1.1em;display:block}
 .it{position:relative;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3% 7%;cursor:pointer;user-select:none}
-.it .r{white-space:nowrap}
+.it .r{white-space:nowrap;display:inline-flex;gap:.45em;align-items:center}.it>span{position:relative}.star{font-size:.9em}.prog{position:absolute;left:0;top:0;bottom:0;pointer-events:none}
 .it.sel{outline:max(2px,.35cqi) solid;outline-offset:calc(-1*max(2px,.35cqi));animation:pulse 1.6s ease-in-out infinite alternate}
 @keyframes pulse{from{outline-color:var(--h1)}to{outline-color:var(--h2)}}
 .it.trk{display:block}
 .bar{height:.5em;border-radius:1em;position:relative;margin-top:.5em}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:1em}
 .knob{position:absolute;top:50%;width:1.3em;height:1.3em;border-radius:50%;transform:translate(-50%,-50%);background:#fff}
-.tbl{margin:2% 7%;padding:3% 4%;border-radius:.4em;font-size:.85em;display:grid;grid-template-columns:auto 1fr;gap:.2em 1em}
+.tbl{margin:2% 7%;padding:3% 4%;border-radius:.4em;font-size:.85em;display:grid;grid-template-columns:auto 1fr;gap:.2em 1em;border:max(1px,.15cqi) solid}.tbl>span:nth-child(odd):not(.sec){}.tbl>span:nth-child(even),.tbl>span:last-child{text-align:right}.tbl .sec{grid-column:1/-1;text-align:left!important}.tbl b{font-weight:400}
 .ft{display:flex;gap:1.5em;padding:3% 7% 5%;font-size:.95em}
-.ft b{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;border:max(1px,.15cqi) solid currentColor;font-size:.8em;margin-right:.35em;font-weight:600}
+.ft>span{display:inline-flex;align-items:center}.ft b{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;border:max(1px,.15cqi) solid currentColor;font-size:.8em;margin-right:.35em;font-weight:600}
 .sbar{position:absolute;right:1.2%;width:max(2px,.45cqi);border-radius:9px;transition:background .1s}
 .pick .hov{box-shadow:inset 0 0 0 max(1px,.25cqi) rgba(255,255,255,.9),0 0 0 max(1px,.25cqi) rgba(0,0,0,.6)}
 .pick .insp{box-shadow:inset 0 0 0 max(2px,.35cqi) #ff4f3a}
@@ -125,6 +127,8 @@ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height
     <label>Backdrop <select id="backdrop"><option value="scene">Game scene</option><option value="bright">Bright game</option><option value="dark">Black</option></select></label>
     <label>Zoom <select id="zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="holdClick"> Hold click state</label>
+    <label style="display:flex;gap:6px;align-items:center" title="Ultrahand's own setting, not part of the theme"><input type="checkbox" id="dynLogo"> Animated logo</label>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showNotif"> Show a notification</label>
   </div>
   <div class="pbar"><span class="kbd">Click the screen, then <kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> select · <kbd>←</kbd><kbd>→</kbd> sliders · <kbd>Esc</kbd> back</span><span id="hoverInfo"></span></div>
 </div>
@@ -323,74 +327,162 @@ const say=t=>{$('status').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const GROUPS=[
- ['Background','The overlay panel itself'],
- ['Borders','Dividers between rows'],
- ['Typography','Names, values and the version line'],
- ['Selection','The row your cursor is on'],
- ['Status','On, off, progress and errors'],
- ['Sliders','Filled part, empty part and the knob'],
- ['Navigation','Scrollbar, clicks and extra highlights'],
- ['Indicators','Clock, battery and info tables'],
- ['Logo','The Ultrahand wordmark'],
-];
+const GROUPS=[["Background", "The overlay panel and status widget"],["Header & logo", "Logo, version line and section titles"],["Status bar", "Clock, temperature and battery"],["Menu text", "Overlay and package names, versions and dividers"],["Selection", "The row your cursor is on"],["Status values", "On, off, progress, errors and warnings"],["Clicks & progress", "Click flash and command progress"],["Sliders & scrollbar", "Sliders and the list scrollbar"],["Info tables", "Info boxes and memory readouts"],["Footer", "Back / OK buttons at the bottom"],["Notifications", "Pop-up notifications"],["Switch 2 style", "Colours for the Switch 2 style UI in newer Ultrahand"]];
 const K=[
- ['bg_color',C,'#000000','Panel colour','Fill colour of the whole overlay panel.','Background'],
- ['bg_alpha',A,13,'Panel opacity','How solid the panel is, 0 to 15. 15 hides the game completely.','Background'],
- ['separator_color',C,'#404040','Divider colour','Thin lines between menu rows and under the header.','Borders'],
- ['separator_alpha',A,15,'Divider opacity','How visible the dividers are, 0 to 15.','Borders'],
- ['text_color',C,'#FFFFFF','Main text','Menu item names, category titles and the footer buttons.','Typography'],
- ['version_text_color',C,'#AAAAAA','Secondary text','The small line under the logo.','Typography'],
- ['info_text_color',C,'#00FFDD','Info values','Right-hand values such as version numbers and stats.','Typography'],
- ['selection_text_color',C,'#FFFFFF','Selected text','Text of the row the cursor is on.','Selection'],
- ['selection_bg_color',C,'#000000','Selected fill','Background behind the row the cursor is on.','Selection'],
- ['selection_bg_alpha',A,11,'Selected fill opacity','How solid the selected fill is, 0 to 15.','Selection'],
- ['disable_selection_bg',B,false,'Hide selected fill','Show only the outline on the selected row.','Selection'],
- ['highlight_color_1',C,'#2288CC','Outline pulse A','The selection outline pulses between this and pulse B.','Selection'],
- ['highlight_color_2',C,'#88FFFF','Outline pulse B','Second colour of the pulsing selection outline.','Selection'],
- ['on_text_color',C,'#00FFDD','On / success','Toggles that are on, and finished actions.','Status'],
- ['off_text_color',C,'#AAAAAA','Off / disabled','Toggles that are off.','Status'],
- ['inprogress_text_color',C,'#FFFF45','In progress','Downloads and commands that are still running.','Status'],
- ['invalid_text_color',C,'#FF0000','Error / failed','Failed commands and invalid entries.','Status'],
- ['trackbar_full_color',C,'#00FFDD','Filled part','The part of a slider up to the knob.','Sliders'],
- ['trackbar_empty_color',C,'#404040','Empty part','The part of a slider after the knob.','Sliders'],
- ['trackbar_slider_color',C,'#545C80','Knob','The round handle you move.','Sliders'],
- ['trackbar_slider_border_color',C,'#505050','Knob border','Outline around the handle.','Sliders'],
- ['trackbar_slider_malleable_color',C,'#73BBFF','Knob while adjusting','The handle colour while the slider is selected and you can move it.','Sliders'],
- ['scrollbar_color',C,'#555555','Scrollbar','The scrollbar on the right of long lists. Older Ultrahand called this trackbar_color.','Navigation'],
- ['scrollbar_wall_color',C,'#F7253E','Scrollbar at the end','Scrollbar flash when you hit the top or bottom of a list.','Navigation'],
- ['click_color',C,'#3E25F7','Click flash','Flash shown on a row when you press A.','Navigation'],
- ['click_alpha',A,7,'Click flash opacity','How strong the click flash is, 0 to 15.','Navigation'],
- ['click_text_color',C,'#FFFFFF','Click text','Row text while the click flash shows.','Navigation'],
- ['invert_bg_click_color',B,false,'Invert on click','Flash the inverted click colour instead.','Navigation'],
- ['highlight_color_3',C,'#FFFF45','Highlight 3','Extra highlight some packages and overlays use.','Navigation'],
- ['highlight_color_4',C,'#F7253E','Highlight 4','Extra highlight some packages and overlays use.','Navigation'],
- ['clock_color',C,'#FFFFFF','Clock','Time in the top-right corner.','Indicators'],
- ['battery_color',C,'#FFFF45','Battery','Battery percentage in the top-right corner.','Indicators'],
- ['table_bg_color',C,'#2C2C2C','Info table fill','Background of info tables, like the stats box.','Indicators'],
- ['table_bg_alpha',A,10,'Info table opacity','How solid info tables are, 0 to 15.','Indicators'],
- ['logo_color_1',C,'#FFFFFF','“Ultra”','First half of the logo.','Logo'],
- ['logo_color_2',C,'#FF0000','“hand” (static)','Second half of the logo when the colourful logo is off.','Logo'],
- ['dynamic_logo_color_1',C,'#00E669','“hand” wave A','The animated logo shifts between wave A and B.','Logo'],
- ['dynamic_logo_color_2',C,'#8080EA','“hand” wave B','Second colour of the animated logo.','Logo'],
- ['disable_colorful_logo',B,false,'Static logo','Turn off the colour wave on “hand”.','Logo'],
+ ["bg_color",C,"#000000","Panel colour","Fill colour of the whole overlay panel.","Background"],
+ ["bg_alpha",A,13,"Panel colour opacity","How solid this is, from 0 (invisible) to 15 (solid).","Background"],
+ ["widget_backdrop_color",C,"#000000","Widget backdrop","Box behind the clock and battery widget.","Background"],
+ ["widget_backdrop_alpha",A,12,"Widget backdrop opacity","How solid this is, from 0 (invisible) to 15 (solid).","Background"],
+ ["widget_border_color",C,"#8888CC","Widget border","Outline of the clock and battery widget.","Background"],
+ ["unfocused_color",C,"#666666","Unfocused","Items that are dimmed or not focused.","Background"],
+ ["logo_color_1",C,"#FFFFFF","Logo \"Ultra\"","First half of the logo.","Header & logo"],
+ ["logo_color_2",C,"#8888CC","Logo \"hand\"","Second half of the logo.","Header & logo"],
+ ["dynamic_logo_color_1",C,"#EEEE77","Animated logo A","Used when the animated logo is turned on in Ultrahand settings.","Header & logo"],
+ ["dynamic_logo_color_2",C,"#EE7777","Animated logo B","Second colour of the animated logo.","Header & logo"],
+ ["banner_version_text_color",C,"#AAAAAA","Version line","Small text under the logo.","Header & logo"],
+ ["header_text_color",C,"#FFFFFF","Section titles","Category headings such as \"Overlays\".","Header & logo"],
+ ["header_separator_color",C,"#FFFFFF","Section title bar","Small bar next to section titles.","Header & logo"],
+ ["top_separator_color",C,"#404040","Top divider","Line under the logo area.","Header & logo"],
+ ["clock_color",C,"#FFFFFF","Clock","Time in the top-right corner.","Status bar"],
+ ["temperature_color",C,"#FFFFFF","Temperature","Temperature readout in the corner.","Status bar"],
+ ["battery_color",C,"#FFFF45","Battery","Battery percentage.","Status bar"],
+ ["battery_charging_color",C,"#00FF00","Battery charging","Battery percentage while charging.","Status bar"],
+ ["battery_low_color",C,"#FF0000","Battery low","Battery percentage when low.","Status bar"],
+ ["text_color",C,"#FFFFFF","Main text","General text in menus.","Menu text"],
+ ["overlay_text_color",C,"#FFFFFF","Overlay names","Names in the Overlays list.","Menu text"],
+ ["overlay_version_text_color",C,"#AAAAAA","Overlay versions","Version numbers next to overlays.","Menu text"],
+ ["package_text_color",C,"#FFFFFF","Package names","Names in the Packages list.","Menu text"],
+ ["package_version_text_color",C,"#AAAAAA","Package versions","Version numbers next to packages.","Menu text"],
+ ["ult_overlay_text_color",C,"#9ED0FF","Ultrahand overlay names","Overlays made for Ultrahand.","Menu text"],
+ ["ult_overlay_version_text_color",C,"#00FFDD","Ultrahand overlay versions","Their version numbers.","Menu text"],
+ ["ult_package_text_color",C,"#9ED0FF","Ultrahand package names","Packages made for Ultrahand.","Menu text"],
+ ["ult_package_version_text_color",C,"#00FFDD","Ultrahand package versions","Their version numbers.","Menu text"],
+ ["star_color",C,"#FFFFFF","Favourite star","Star shown on favourites.","Menu text"],
+ ["separator_color",C,"#404040","Row dividers","Lines between list rows.","Menu text"],
+ ["separator_alpha",A,15,"Row dividers opacity","How solid this is, from 0 (invisible) to 15 (solid).","Menu text"],
+ ["text_separator_color",C,"#404040","Text dividers","Dividers inside text lists.","Menu text"],
+ ["default_overlay_color",C,"#FFFFFF","Overlay icon","Default overlay icon colour.","Menu text"],
+ ["default_package_color",C,"#FFFFFF","Package icon","Default package icon colour.","Menu text"],
+ ["default_script_color",C,"#FF33FF","Script icon","Default script icon colour.","Menu text"],
+ ["selection_bg_color",C,"#000000","Selected fill","Background of the selected row.","Selection"],
+ ["selection_bg_alpha",A,11,"Selected fill opacity","How solid this is, from 0 (invisible) to 15 (solid).","Selection"],
+ ["selection_text_color",C,"#9ED0FF","Selected text","Text of the selected row.","Selection"],
+ ["selection_value_text_color",C,"#FF7777","Selected value","Value text on the selected row.","Selection"],
+ ["selection_star_color",C,"#FFFFFF","Selected star","Favourite star on the selected row.","Selection"],
+ ["highlight_color_1",C,"#2288CC","Outline pulse A","The selection outline pulses between A and B.","Selection"],
+ ["highlight_color_2",C,"#88FFFF","Outline pulse B","Second outline colour.","Selection"],
+ ["highlight_color_3",C,"#FFFF45","Highlight 3","Extra highlight some packages use.","Selection"],
+ ["highlight_color_4",C,"#F7253E","Highlight 4","Extra highlight some packages use.","Selection"],
+ ["on_text_color",C,"#00FFDD","On / done","Toggles that are on and finished commands.","Status values"],
+ ["off_text_color",C,"#AAAAAA","Off","Toggles that are off.","Status values"],
+ ["inprogress_text_color",C,"#FFFF45","In progress","Commands that are still running.","Status values"],
+ ["invalid_text_color",C,"#FF0000","Error","Failed commands.","Status values"],
+ ["warning_text_color",C,"#FF7777","Warning","Warnings and notices.","Status values"],
+ ["click_color",C,"#7777CC","Click flash","Flash when you press A on a row.","Clicks & progress"],
+ ["click_alpha",A,7,"Click flash opacity","How solid this is, from 0 (invisible) to 15 (solid).","Clicks & progress"],
+ ["click_text_color",C,"#FFFFFF","Click text","Row text during the click flash.","Clicks & progress"],
+ ["invert_bg_click_color",B,false,"Invert on click","Flash the inverted click colour instead.","Clicks & progress"],
+ ["progress_color",C,"#253EF7","Progress fill","Fill behind a row while a command runs.","Clicks & progress"],
+ ["progress_alpha",A,7,"Progress fill opacity","How solid this is, from 0 (invisible) to 15 (solid).","Clicks & progress"],
+ ["trackbar_full_color",C,"#00FFDD","Slider filled","Part of a slider up to the knob.","Sliders & scrollbar"],
+ ["trackbar_empty_color",C,"#404040","Slider empty","Part of a slider after the knob.","Sliders & scrollbar"],
+ ["trackbar_slider_color",C,"#606060","Slider knob","The round handle.","Sliders & scrollbar"],
+ ["trackbar_slider_border_color",C,"#505050","Knob border","Outline of the handle.","Sliders & scrollbar"],
+ ["trackbar_slider_malleable_color",C,"#A0A0A0","Knob while adjusting","Handle colour while you move it.","Sliders & scrollbar"],
+ ["scrollbar_color",C,"#555555","Scrollbar","Scrollbar on long lists.","Sliders & scrollbar"],
+ ["scrollbar_wall_color",C,"#AAAAAA","Scrollbar at end","Flash when you hit the end of a list.","Sliders & scrollbar"],
+ ["table_bg_color",C,"#000000","Table fill","Background of info tables.","Info tables"],
+ ["table_bg_alpha",A,12,"Table fill opacity","How solid this is, from 0 (invisible) to 15 (solid).","Info tables"],
+ ["table_border_color",C,"#555555","Table border","Outline of info tables.","Info tables"],
+ ["table_section_text_color",C,"#FFFFFF","Table headings","Headings inside info tables.","Info tables"],
+ ["table_info_text_color",C,"#9ED0FF","Table values","Values inside info tables.","Info tables"],
+ ["healthy_ram_text_color",C,"#00FF00","Memory OK","Free memory when plenty is left.","Info tables"],
+ ["neutral_ram_text_color",C,"#FFAA00","Memory medium","Free memory when it is getting low.","Info tables"],
+ ["bad_ram_text_color",C,"#FF0000","Memory low","Free memory when almost none is left.","Info tables"],
+ ["bottom_text_color",C,"#FFFFFF","Footer text","Labels like Back and OK.","Footer"],
+ ["bottom_button_color",C,"#FFFFFF","Footer buttons","The A and B button symbols.","Footer"],
+ ["bottom_separator_color",C,"#FFFFFF","Footer divider","Line above the footer.","Footer"],
+ ["notification_border_color",C,"#555555","Notification border","Outline of pop-up notifications.","Notifications"],
+ ["notification_title_color",C,"#FFFFFF","Notification title","Title of a notification.","Notifications"],
+ ["notification_text_color",C,"#FFFFFF","Notification text","Message of a notification.","Notifications"],
+ ["notification_time_color",C,"#AAAAAA","Notification time","Time stamp on a notification.","Notifications"],
+ ["s2_alt_highlight_color_1",C,"#FFAA11","Alt highlight 1","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_alt_highlight_color_2",C,"#FFFF00","Alt highlight 2","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_alt_highlight_color_3",C,"#FF0088","Alt highlight 3","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_alt_highlight_color_3_deep",C,"#FF1100","Alt highlight 3 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_alt_highlight_color_4",C,"#FF22DD","Alt highlight 4","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_alt_highlight_color_4_deep",C,"#FF3322","Alt highlight 4 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_1",C,"#0066FF","Highlight 1","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_2",C,"#8877FF","Highlight 2","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_3",C,"#EEFFFF","Highlight 3","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_3_deep",C,"#AAEEFF","Highlight 3 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_4",C,"#FFDDDD","Highlight 4","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_highlight_color_4_deep",C,"#FFBBBB","Highlight 4 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_radio_inner_color",C,"#FFFFFF","Radio inner","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_radio_inprogress_color",C,"#9933EE","Radio inprogress","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_radio_ring_color",C,"#666666","Radio ring","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_radio_selected_color",C,"#0066EE","Radio selected","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_1",C,"#7755FF","Table border 1","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_2",C,"#6644FF","Table border 2","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_3",C,"#779999","Table border 3","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_3_deep",C,"#665577","Table border 3 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_4",C,"#AA9988","Table border 4","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_table_border_color_4_deep",C,"#775555","Table border 4 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_toggle_circle_color",C,"#FFFFFF","Toggle circle","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_toggle_locked_circle_color",C,"#707070","Toggle locked circle","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_toggle_off_color",C,"#555555","Toggle off","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_toggle_on_color",C,"#0066EE","Toggle on","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_1",C,"#7755FF","Widget border 1","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_2",C,"#FCFC6E","Widget border 2","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_3",C,"#5AF291","Widget border 3","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_3_deep",C,"#5A91F2","Widget border 3 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_4",C,"#F2B7ED","Widget border 4","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"],
+ ["s2_widget_border_color_4_deep",C,"#F2915A","Widget border 4 deep","Used by the Switch 2 style UI in newer Ultrahand.","Switch 2 style"]
 ];
 const KM=Object.fromEntries(K.map(k=>[k[0],{key:k[0],t:k[1],def:k[2],label:k[3],tip:k[4],g:k[5]}]));
-const PAIR={bg_color:'bg_alpha',separator_color:'separator_alpha',selection_bg_color:'selection_bg_alpha',click_color:'click_alpha',table_bg_color:'table_bg_alpha'};
+const PAIR={bg_color:'bg_alpha',click_color:'click_alpha',progress_color:'progress_alpha',selection_bg_color:'selection_bg_alpha',separator_color:'separator_alpha',table_bg_color:'table_bg_alpha',widget_backdrop_color:'widget_backdrop_alpha'};
 const DEF=Object.fromEntries(K.map(k=>[k[0],k[2]]));
-const P=o=>{const v={...DEF,...o};if(o.trackbar_color){v.trackbar_empty_color=o.trackbar_color;v.scrollbar_color=hsl2h(...(([h,s2,l])=>[h,s2,Math.min(70,l+18)])(hslOf(o.trackbar_color)));delete v.trackbar_color}
- if(Object.keys(o).length){v.trackbar_full_color=o.trackbar_full_color||v.highlight_color_1;v.trackbar_slider_color=o.trackbar_slider_color||v.text_color;v.trackbar_slider_border_color=o.trackbar_slider_border_color||v.separator_color;v.trackbar_slider_malleable_color=o.trackbar_slider_malleable_color||v.highlight_color_2;v.scrollbar_wall_color=o.scrollbar_wall_color||v.invalid_text_color}
+/* Older versions of this studio used a few names Ultrahand doesn't read. Map them to the real keys. */
+const OLD={version_text_color:['banner_version_text_color'],info_text_color:['overlay_version_text_color','package_version_text_color','table_info_text_color']};
+const migrate=v=>{v={...v};
+ if('trackbar_color' in v){if(okHex(v.trackbar_color))v.trackbar_empty_color=v.trackbar_color;delete v.trackbar_color}
+ for(const[o,ns] of Object.entries(OLD))if(o in v){if(okHex(v[o]))ns.forEach(n=>v[n]=v[o]);delete v[o]}
+ for(const k of Object.keys(v))if(!(k in DEF))delete v[k];
  return v};
-const migrate=v=>{v={...v};if('trackbar_color' in v){if(okHex(v.trackbar_color))v.trackbar_empty_color=v.trackbar_color;delete v.trackbar_color}return v};
+const mixH=(a,b,t)=>{const x=h2r(a),y=h2r(b);return r2h(...x.map((c,i)=>c*(1-t)+y[i]*t))};
+/* A preset is a small palette; every one of Ultrahand's settings is worked out from it. */
+function fromPal(p){
+ const v={...DEF},S=(k,c)=>{v[k]=c.toUpperCase()},knob=mixH(p.text,p.bg,.35);
+ S('bg_color',p.bg);v.bg_alpha=p.bgA;S('widget_backdrop_color',p.bg);v.widget_backdrop_alpha=12;S('widget_border_color',p.acc1);S('unfocused_color',p.off);
+ S('logo_color_1',p.text);S('logo_color_2',p.acc1);S('dynamic_logo_color_1',p.acc1);S('dynamic_logo_color_2',p.acc2);
+ S('banner_version_text_color',p.sub);S('header_text_color',p.text);S('header_separator_color',p.acc1);S('top_separator_color',p.sep);
+ S('clock_color',p.text);S('temperature_color',p.text);S('battery_color',p.acc2.toUpperCase()==='#FFFFFF'?p.on:p.acc2);S('battery_charging_color',p.on);S('battery_low_color',p.err);
+ for(const k of['text_color','overlay_text_color','package_text_color','default_overlay_color','default_package_color'])S(k,p.text);
+ S('overlay_version_text_color',p.sub);S('package_version_text_color',p.sub);
+ S('ult_overlay_text_color',p.on);S('ult_overlay_version_text_color',p.acc1);S('ult_package_text_color',p.on);S('ult_package_version_text_color',p.acc1);
+ S('star_color',p.warn);S('separator_color',p.sep);v.separator_alpha=15;S('text_separator_color',p.sep);S('default_script_color',p.acc1);
+ S('selection_bg_color',p.selBg);v.selection_bg_alpha=p.selA;S('selection_text_color',p.selText);S('selection_value_text_color',p.acc1);S('selection_star_color',p.warn);
+ S('highlight_color_1',p.acc1);S('highlight_color_2',p.acc2);S('highlight_color_3',p.warn);S('highlight_color_4',p.err);
+ S('on_text_color',p.on);S('off_text_color',p.off);S('inprogress_text_color',p.warn);S('invalid_text_color',p.err);S('warning_text_color',p.err);
+ S('click_color',p.click);v.click_alpha=8;S('click_text_color',p.text);v.invert_bg_click_color=false;S('progress_color',p.click);v.progress_alpha=7;
+ S('trackbar_full_color',p.on);S('trackbar_empty_color',p.sep);S('trackbar_slider_color',knob);S('trackbar_slider_border_color',p.sep);S('trackbar_slider_malleable_color',p.acc2);
+ S('scrollbar_color',mixH(p.sep,p.text,.25));S('scrollbar_wall_color',p.err);
+ S('table_bg_color',p.panel);v.table_bg_alpha=12;S('table_border_color',p.sep);S('table_section_text_color',p.text);S('table_info_text_color',p.on);
+ S('healthy_ram_text_color',p.on);S('neutral_ram_text_color',p.warn);S('bad_ram_text_color',p.err);
+ S('bottom_text_color',p.text);S('bottom_button_color',p.text);S('bottom_separator_color',p.sep);
+ S('notification_border_color',p.acc1);S('notification_title_color',p.text);S('notification_text_color',p.text);S('notification_time_color',p.sub);
+ return v;
+}
+const pal=(bg,bgA,text,sub,acc1,acc2,selBg,selA,selText,sep,on,off,warn,err,click,panel)=>({bg,bgA,text,sub,acc1,acc2,selBg,selA,selText,sep,on,off,warn,err,click,panel});
 const PRESETS=[
- ['Midnight Neon','Violet night, hot pink and cyan.',P({bg_color:'#05010F',bg_alpha:14,separator_color:'#3A1F6E',separator_alpha:12,text_color:'#EDE7FF',info_text_color:'#FF3CAC',version_text_color:'#7D6BB3',on_text_color:'#00F5D4',off_text_color:'#6C5A9A',invalid_text_color:'#FF2E63',inprogress_text_color:'#FEE440',clock_color:'#00F5D4',battery_color:'#FF3CAC',selection_text_color:'#FFFFFF',selection_bg_color:'#1A0B3D',selection_bg_alpha:12,highlight_color_1:'#FF3CAC',highlight_color_2:'#00F5D4',highlight_color_3:'#FEE440',highlight_color_4:'#FF2E63',trackbar_color:'#2B1A55',click_color:'#7B2FF7',click_alpha:9,logo_color_1:'#EDE7FF',logo_color_2:'#FF3CAC',dynamic_logo_color_1:'#FF3CAC',dynamic_logo_color_2:'#00F5D4',table_bg_color:'#140832',table_bg_alpha:12})],
- ['Default','Ultrahand’s classic colours.',P({})],
- ['Pure OLED','Deep blacks, minimal distractions.',P({bg_color:'#000000',bg_alpha:15,separator_color:'#1E1E1E',text_color:'#E8E8E8',info_text_color:'#FFFFFF',version_text_color:'#6A6A6A',on_text_color:'#FFFFFF',off_text_color:'#5A5A5A',selection_bg_color:'#111111',selection_bg_alpha:15,highlight_color_1:'#FFFFFF',highlight_color_2:'#6E6E6E',trackbar_color:'#222222',click_color:'#FFFFFF',click_alpha:3,logo_color_2:'#FFFFFF',disable_colorful_logo:true,table_bg_color:'#0C0C0C',table_bg_alpha:15,clock_color:'#BBBBBB',battery_color:'#BBBBBB'})],
- ['Sakura','Soft pinks on dark plum.',P({bg_color:'#2A1720',bg_alpha:13,separator_color:'#6B3F55',text_color:'#FFEFF5',info_text_color:'#FFB7D0',version_text_color:'#B88AA0',on_text_color:'#FFB7D0',off_text_color:'#9A7083',clock_color:'#FFE3EC',battery_color:'#FFB7D0',selection_bg_color:'#4A2536',selection_bg_alpha:12,highlight_color_1:'#FF8FB8',highlight_color_2:'#FFE3EC',trackbar_color:'#5A3346',click_color:'#FF8FB8',click_alpha:6,logo_color_1:'#FFEFF5',logo_color_2:'#FF8FB8',dynamic_logo_color_1:'#FF8FB8',dynamic_logo_color_2:'#FFFFFF',table_bg_color:'#3A1F2C',table_bg_alpha:12})],
- ['Arctic','Cool blues and crisp highlights.',P({bg_color:'#07141F',bg_alpha:13,separator_color:'#1F4057',text_color:'#EAF6FF',info_text_color:'#7FD4FF',version_text_color:'#6E93AD',on_text_color:'#9BF0FF',off_text_color:'#5D7C92',inprogress_text_color:'#FFE27A',invalid_text_color:'#FF6B7A',clock_color:'#CFEFFF',battery_color:'#7FD4FF',selection_text_color:'#FFFFFF',selection_bg_color:'#103249',selection_bg_alpha:12,highlight_color_1:'#7FD4FF',highlight_color_2:'#FFFFFF',trackbar_color:'#1B3A50',click_color:'#3FA9F5',click_alpha:8,logo_color_1:'#EAF6FF',logo_color_2:'#7FD4FF',dynamic_logo_color_1:'#7FD4FF',dynamic_logo_color_2:'#FFFFFF',table_bg_color:'#0D2232',table_bg_alpha:12})],
- ['Ember','Warm oranges and earthy tones.',P({bg_color:'#1A0F08',bg_alpha:13,separator_color:'#4D2C16',text_color:'#FFEEDD',info_text_color:'#FF9D4D',version_text_color:'#A07A5C',on_text_color:'#FFC46B',off_text_color:'#86695A',inprogress_text_color:'#FFD166',invalid_text_color:'#FF4D3D',clock_color:'#FFC46B',battery_color:'#FF9D4D',selection_bg_color:'#3A1E0C',selection_bg_alpha:12,highlight_color_1:'#FF7A1A',highlight_color_2:'#FFD166',trackbar_color:'#3E2414',click_color:'#E85D04',click_alpha:8,logo_color_1:'#FFEEDD',logo_color_2:'#FF7A1A',dynamic_logo_color_1:'#FF7A1A',dynamic_logo_color_2:'#FFD166',table_bg_color:'#2A170B',table_bg_alpha:12})],
- ['Sunset','Coral, gold and dusk red.',P({bg_color:'#1E0E12',bg_alpha:13,separator_color:'#5C2A2A',text_color:'#FFF1E6',info_text_color:'#FFB25B',version_text_color:'#B07A6A',on_text_color:'#FFD166',off_text_color:'#906458',clock_color:'#FFD166',battery_color:'#FF7B54',selection_bg_color:'#3A1A1E',selection_bg_alpha:12,highlight_color_1:'#FF7B54',highlight_color_2:'#FFD166',trackbar_color:'#4A2626',click_color:'#FF5E62',click_alpha:8,logo_color_2:'#FF7B54',dynamic_logo_color_1:'#FF5E62',dynamic_logo_color_2:'#FFD166',table_bg_color:'#2E1418',table_bg_alpha:12})],
- ['Pocket Green','Four-shade handheld retro.',P({bg_color:'#0F380F',bg_alpha:15,separator_color:'#306230',text_color:'#9BBC0F',info_text_color:'#C4E04A',version_text_color:'#6E9A2E',on_text_color:'#C4E04A',off_text_color:'#5E8A30',invalid_text_color:'#E0F070',inprogress_text_color:'#C4E04A',clock_color:'#9BBC0F',battery_color:'#9BBC0F',selection_text_color:'#0F380F',selection_bg_color:'#8BAC0F',selection_bg_alpha:15,highlight_color_1:'#9BBC0F',highlight_color_2:'#306230',trackbar_color:'#306230',click_color:'#9BBC0F',click_alpha:10,click_text_color:'#0F380F',logo_color_1:'#9BBC0F',logo_color_2:'#C4E04A',disable_colorful_logo:true,table_bg_color:'#306230',table_bg_alpha:10})],
+ ['Midnight Neon','Violet night, hot pink and cyan.',fromPal(pal('#05010F',14,'#EDE7FF','#7D6BB3','#FF3CAC','#00F5D4','#1A0B3D',12,'#FFFFFF','#3A1F6E','#00F5D4','#6C5A9A','#FEE440','#FF2E63','#7B2FF7','#140832'))],
+ ['Default','The colours Ultrahand ships with.',{...DEF}],
+ ['Pure OLED','Deep blacks, minimal distractions.',fromPal(pal('#000000',15,'#E8E8E8','#6A6A6A','#FFFFFF','#6E6E6E','#111111',15,'#FFFFFF','#1E1E1E','#FFFFFF','#5A5A5A','#E0E0E0','#FF5555','#9A9A9A','#0C0C0C'))],
+ ['Sakura','Soft pinks on dark plum.',fromPal(pal('#2A1720',13,'#FFEFF5','#B88AA0','#FF8FB8','#FFE3EC','#4A2536',12,'#FFFFFF','#6B3F55','#FFB7D0','#9A7083','#FFD6A5','#FF5A7A','#FF8FB8','#3A1F2C'))],
+ ['Arctic','Cool blues and crisp highlights.',fromPal(pal('#07141F',13,'#EAF6FF','#6E93AD','#7FD4FF','#FFFFFF','#103249',12,'#FFFFFF','#1F4057','#9BF0FF','#5D7C92','#FFE27A','#FF6B7A','#3FA9F5','#0D2232'))],
+ ['Ember','Warm oranges and earthy tones.',fromPal(pal('#1A0F08',13,'#FFEEDD','#A07A5C','#FF7A1A','#FFD166','#3A1E0C',12,'#FFFFFF','#4D2C16','#FFC46B','#86695A','#FFD166','#FF4D3D','#E85D04','#2A170B'))],
+ ['Sunset','Coral, gold and dusk red.',fromPal(pal('#1E0E12',13,'#FFF1E6','#B07A6A','#FF7B54','#FFD166','#3A1A1E',12,'#FFFFFF','#5C2A2A','#FFD166','#906458','#FFB25B','#FF5E62','#FF5E62','#2E1418'))],
+ ['Pocket Green','Four-shade handheld retro.',fromPal(pal('#0F380F',15,'#9BBC0F','#6E9A2E','#9BBC0F','#306230','#8BAC0F',15,'#0F380F','#306230','#C4E04A','#5E8A30','#C4E04A','#E0F070','#9BBC0F','#306230'))],
 ];
 
 /* ---------- state ---------- */
@@ -398,7 +490,7 @@ const first=PRESETS[0][2];
 let S={id:uid(),name:'midnight_neon',v:{...first},extra:[],base:{...first},preset:'Midnight Neon'};
 let lib=ls.get('uh2-lib',{});
 let prefs=ls.get('uh2-prefs',{recent:[],pal:[]});
-const UI={key:'bg_color',el:'panel',screen:'main',sel:{main:1,pkg:1,set:1},pick:true,hold:false,tog:{sysclk:true,fps:false,fan:true,boost:false,hideclock:false,showbat:true},trk:{bright:60,vol:35},flash:-1};
+const UI={key:'bg_color',el:'panel',screen:'main',sel:{main:2,pkg:1,set:1},pick:true,hold:false,tog:{sysclk:true,fps:false,fan:true,boost:false,hideclock:false,showbat:true},trk:{bright:60,vol:35},flash:-1};
 let H=[],ptr=-1;
 const themeOf=s=>JSON.stringify({name:s.name,v:s.v,extra:s.extra});
 
@@ -411,63 +503,74 @@ function jump(i){if(i<0||i>=H.length)return;ptr=i;S=JSON.parse(H[i].s);persist()
 function persist(){ls.set('uh2-draft',S);window.claude?.hot?.snapshot?.(()=>({S,UI}))}
 
 /* ---------- preview ---------- */
+/* Parts of the preview that use several settings. Anything else is tagged with its own key name. */
 const EL={
  panel:['Main panel',['bg_color','bg_alpha'],'Background'],
- logo:['Logo',['dynamic_logo_color_1','dynamic_logo_color_2','logo_color_1','logo_color_2','disable_colorful_logo'],'Logo'],
- version:['Secondary text',['version_text_color'],'Typography'],
- clock:['Clock',['clock_color'],'Indicators'],
- battery:['Battery',['battery_color'],'Indicators'],
- divider:['Dividers',['separator_color','separator_alpha'],'Borders'],
- text:['Menu text',['text_color'],'Typography'],
- footer:['Footer buttons',['text_color'],'Typography'],
- selection:['Selected item',['selection_bg_color','selection_bg_alpha','selection_text_color','highlight_color_1','highlight_color_2','disable_selection_bg'],'Selection'],
- info:['Info value',['info_text_color'],'Typography'],
- on:['On / success',['on_text_color'],'Status'],
- off:['Off / disabled',['off_text_color'],'Status'],
- progress:['In progress',['inprogress_text_color'],'Status'],
- invalid:['Error',['invalid_text_color'],'Status'],
- trackbar:['Slider',['trackbar_full_color','trackbar_empty_color','trackbar_slider_color','trackbar_slider_border_color','trackbar_slider_malleable_color'],'Sliders'],
- scrollbar:['Scrollbar',['scrollbar_color','scrollbar_wall_color'],'Navigation'],
- table:['Info table',['table_bg_color','table_bg_alpha','info_text_color'],'Indicators'],
+ widget:['Status widget',['widget_backdrop_color','widget_backdrop_alpha','widget_border_color'],'Background'],
+ logo:['Logo',['logo_color_1','logo_color_2','dynamic_logo_color_1','dynamic_logo_color_2'],'Header & logo'],
+ selection:['Selected item',['selection_bg_color','selection_bg_alpha','selection_text_color','highlight_color_1','highlight_color_2'],'Selection'],
+ click:['Click flash',['click_color','click_alpha','click_text_color','invert_bg_click_color'],'Clicks & progress'],
+ progress:['Command progress',['progress_color','progress_alpha'],'Clicks & progress'],
+ trackbar:['Slider',['trackbar_full_color','trackbar_empty_color','trackbar_slider_color','trackbar_slider_border_color','trackbar_slider_malleable_color'],'Sliders & scrollbar'],
+ scrollbar:['Scrollbar',['scrollbar_color','scrollbar_wall_color'],'Sliders & scrollbar'],
+ table:['Info table',['table_bg_color','table_bg_alpha','table_border_color'],'Info tables'],
+ notif:['Notification',['notification_border_color','notification_title_color','notification_text_color','notification_time_color'],'Notifications'],
 };
-const VAL={info:'info_text_color',on:'on_text_color',off:'off_text_color',progress:'inprogress_text_color',invalid:'invalid_text_color',version:'version_text_color'};
+const elInfo=el=>EL[el]||(KM[el]?[KM[el].label,[el],KM[el].g]:null);
 const SCREENS={
- main:{title:'Ultrahand Overlay',rows:[{t:'cat',l:'Overlays'},{t:'row',l:'Status Monitor',v:'1.1.4',c:'info'},{t:'tog',l:'sys-clk',id:'sysclk'},{t:'tog',l:'FPSLocker',id:'fps'},{t:'cat',l:'Packages'},{t:'row',l:'Tools package',v:'›',c:'info',go:'pkg'},{t:'row',l:'Theme pack',v:'Downloading…',c:'progress'},{t:'row',l:'Broken script',v:'Failed',c:'invalid'},{t:'row',l:'Ultrahand settings',v:'›',c:'info',go:'set'}],table:[['CPU','1785 MHz'],['Temp','41.2 °C']]},
- pkg:{title:'Tools package',rows:[{t:'cat',l:'Commands'},{t:'tog',l:'Fan curve',id:'fan'},{t:'tog',l:'Auto boost',id:'boost'},{t:'trk',l:'Brightness',id:'bright'},{t:'trk',l:'Volume',id:'vol'},{t:'row',l:'Clear cache',v:'Done',c:'on'},{t:'row',l:'Update package',v:'Installing…',c:'progress'},{t:'row',l:'Remove mods',v:'Error',c:'invalid'}]},
- set:{title:'Settings',rows:[{t:'cat',l:'Theme'},{t:'row',l:'(this theme)',v:'✓',c:'on',me:1},{t:'row',l:'default',v:'',c:'off'},{t:'cat',l:'Options'},{t:'tog',l:'Hide clock',id:'hideclock'},{t:'tog',l:'Show battery',id:'showbat'},{t:'row',l:'Version',v:'Ultrahand',c:'version'}],table:[['Storage','23.4 GB free'],['Overlays','6']]},
+ main:{title:'Ultrahand Overlay',rows:[{t:'cat',l:'Overlays'},{t:'row',l:'Status Monitor',tk:'overlay_text_color',v:'1.1.4',vk:'overlay_version_text_color',star:1},{t:'row',l:'sys-clk',tk:'overlay_text_color',v:'2.0.1',vk:'overlay_version_text_color',star:1},{t:'row',l:'Edizon',tk:'ult_overlay_text_color',v:'3.2.0',vk:'ult_overlay_version_text_color'},{t:'cat',l:'Packages'},{t:'row',l:'Tools package',tk:'package_text_color',v:'1.4.0',vk:'package_version_text_color',go:'pkg'},{t:'row',l:'Theme pack',tk:'ult_package_text_color',v:'2.1.0',vk:'ult_package_version_text_color'},{t:'row',l:'Ultrahand settings',tk:'text_color',v:'›',vk:'text_color',go:'set'}],
+  table:{sec:'System',rows:[['CPU','1785 MHz','table_info_text_color']],ram:1}},
+ pkg:{title:'Tools package',rows:[{t:'cat',l:'Commands'},{t:'tog',l:'Fan curve',id:'fan'},{t:'tog',l:'Auto boost',id:'boost'},{t:'trk',l:'Brightness',id:'bright'},{t:'trk',l:'Volume',id:'vol'},{t:'row',l:'Clear cache',tk:'text_color',v:'Done',vk:'on_text_color'},{t:'row',l:'Update package',tk:'text_color',v:'Installing…',vk:'inprogress_text_color',prog:1},{t:'row',l:'Remove mods',tk:'text_color',v:'Failed',vk:'invalid_text_color'},{t:'row',l:'Storage check',tk:'text_color',v:'Low space',vk:'warning_text_color'}]},
+ set:{title:'Settings',rows:[{t:'cat',l:'Theme'},{t:'row',l:'(this theme)',tk:'text_color',v:'✓',vk:'on_text_color',me:1},{t:'row',l:'default',tk:'text_color',v:'',vk:'off_text_color'},{t:'cat',l:'Options'},{t:'tog',l:'Hide clock',id:'hideclock'},{t:'tog',l:'Show battery',id:'showbat'},{t:'row',l:'Version',tk:'text_color',v:'v2.6',vk:'banner_version_text_color'}],
+  table:{sec:'Storage',rows:[['SD card','23.4 GB free','table_info_text_color'],['Overlays','6','table_info_text_color']]}},
 };
 const selectable=s=>SCREENS[s].rows.map((r,i)=>r.t==='cat'?-1:i).filter(i=>i>=0);
+const grpOf=k=>KM[k]?.g;
 
 function preview(){
- const v=S.v,ov=$('ov'),sc=SCREENS[UI.screen];
- const sep=`<div class="sep" data-el="divider" style="background:${rgba(v.separator_color,v.separator_alpha)}"></div>`;
- const hand=v.disable_colorful_logo?`<span style="color:${v.logo_color_2}">hand</span>`:[...'hand'].map((ch,i)=>`<span style="color:var(--d1);animation:wave 2s ease-in-out ${i*.18}s infinite alternate both">${ch}</span>`).join('');
+ const v=S.v,ov=$('ov'),sc=SCREENS[UI.screen],fg=grpOf(UI.key);
+ const sep=(k='separator_color')=>`<div class="sep" data-el="${k}" style="background:${k==='separator_color'?rgba(v.separator_color,v.separator_alpha):v[k]}"></div>`;
+ const dyn=UI.dyn||/^dynamic_logo/.test(UI.key);
+ const hand=dyn?[...'hand'].map((ch,i)=>`<span style="color:var(--d1);animation:wave 2s ease-in-out ${i*.18}s infinite alternate both">${ch}</span>`).join(''):`<span style="color:${v.logo_color_2}">hand</span>`;
+ const clickDemo=fg==='Clicks & progress';
  let rows='';
  sc.rows.forEach((r,i)=>{
-  if(r.t==='cat'){rows+=`<div class="cat" data-el="text" style="color:${v.text_color}">${r.l}</div>${sep}`;return}
-  const sel=i===UI.sel[UI.screen],fl=UI.flash===i||(UI.hold&&sel);
-  let bg='',col=sel?v.selection_text_color:v.text_color,vc;
-  if(sel&&!v.disable_selection_bg)bg=`background:${rgba(v.selection_bg_color,v.selection_bg_alpha)};`;
-  if(fl){const cc=v.invert_bg_click_color?r2h(...h2r(v.click_color).map(x=>255-x)):v.click_color;bg=`background:${rgba(cc,v.click_alpha)};`;col=v.click_text_color}
-  const el=sel?'selection':'text';
-  if(r.t==='trk'){const val=UI.trk[r.id];rows+=`<div class="it trk${sel?' sel':''}" data-i="${i}" data-el="${el}" style="${bg}color:${col}">${r.l}<div class="bar" data-el="trackbar" style="background:${v.trackbar_empty_color}"><div class="fill" style="width:${val}%;background:${v.trackbar_full_color}"></div><div class="knob" style="left:${val}%;background:${sel?v.trackbar_slider_malleable_color:v.trackbar_slider_color};border:max(1px,.25cqi) solid ${v.trackbar_slider_border_color}"></div></div></div>${sep}`;return}
-  let lab=r.l,val=r.v,c=r.c;
+  if(r.t==='cat'){rows+=`<div class="cat"><i data-el="header_separator_color" style="background:${v.header_separator_color}"></i><span data-el="header_text_color" style="color:${v.header_text_color}">${r.l}</span></div>`;return}
+  const sel=i===UI.sel[UI.screen],fl=UI.flash===i||(sel&&(UI.hold||clickDemo));
+  let bg='',tk=r.tk||'text_color',tcol=sel?v.selection_text_color:v[tk],vk=r.vk,vcol;
+  if(sel)bg=`background:${rgba(v.selection_bg_color,v.selection_bg_alpha)};`;
+  if(fl){const cc=v.invert_bg_click_color?r2h(...h2r(v.click_color).map(x=>255-x)):v.click_color;bg=`background:${rgba(cc,v.click_alpha)};`;tcol=v.click_text_color}
+  const rowEl=fl?'click':sel?'selection':tk,tEl=fl?'click_text_color':sel?'selection_text_color':tk;
+  if(r.t==='trk'){const val=UI.trk[r.id];rows+=`<div class="it trk${sel?' sel':''}" data-i="${i}" data-el="${rowEl}" style="${bg}"><span data-el="${tEl}" style="color:${tcol}">${r.l}</span><div class="bar" data-el="trackbar" style="background:${v.trackbar_empty_color}"><div class="fill" style="width:${val}%;background:${v.trackbar_full_color}"></div><div class="knob" style="left:${val}%;background:${sel?v.trackbar_slider_malleable_color:v.trackbar_slider_color};border:max(1px,.25cqi) solid ${v.trackbar_slider_border_color}"></div></div></div>${sep()}`;return}
+  let lab=r.l,val=r.v;
   if(r.me)lab=esc(fileName());
-  if(r.t==='tog'){const on=UI.tog[r.id];val=on?'On':'Off';c=on?'on':'off'}
-  vc=fl?v.click_text_color:v[VAL[c]];
-  rows+=`<div class="it${sel?' sel':''}" data-i="${i}" data-el="${el}" style="${bg}color:${col}"><span>${lab}</span><span class="r" data-el="${c}" style="color:${vc}">${val}</span></div>${sep}`;
+  if(r.t==='tog'){const on=UI.tog[r.id];val=on?'On':'Off';vk=on?'on_text_color':'off_text_color'}
+  if(sel&&r.t==='row'&&vk!=='on_text_color'&&vk!=='off_text_color'&&/version/.test(vk))vk='selection_value_text_color';
+  vcol=fl?v.click_text_color:v[vk];
+  const star=r.star?`<span class="star" data-el="${sel?'selection_star_color':'star_color'}" style="color:${sel?v.selection_star_color:v.star_color}">★</span>`:'';
+  const prog=r.prog?`<div class="prog" data-el="progress" style="width:60%;background:${rgba(v.progress_color,v.progress_alpha)}"></div>`:'';
+  rows+=`<div class="it${sel?' sel':''}" data-i="${i}" data-el="${rowEl}" style="${bg}">${prog}<span data-el="${tEl}" style="color:${tcol}">${lab}</span><span class="r">${star}<span data-el="${fl?'click_text_color':vk}" style="color:${vcol}">${val}</span></span></div>${sep()}`;
  });
- const tbl=sc.table?`<div class="tbl" data-el="table" style="background:${rgba(v.table_bg_color,v.table_bg_alpha)};color:${v.text_color}">${sc.table.map(([a,b])=>`<span>${a}</span><span data-el="info" style="color:${v.info_text_color}">${b}</span>`).join('')}</div>`:'';
+ let tbl='';
+ if(sc.table){const T=sc.table;
+  tbl=`<div class="tbl" data-el="table" style="background:${rgba(v.table_bg_color,v.table_bg_alpha)};border-color:${v.table_border_color}"><span class="sec" data-el="table_section_text_color" style="color:${v.table_section_text_color}">${T.sec}</span>${T.rows.map(([a,b,k])=>`<span style="color:${v.text_color}">${a}</span><span data-el="${k}" style="color:${v[k]}">${b}</span>`).join('')}${T.ram?`<span style="color:${v.text_color}">RAM free</span><span><b data-el="healthy_ram_text_color" style="color:${v.healthy_ram_text_color}">2.1 GB</b> <b data-el="neutral_ram_text_color" style="color:${v.neutral_ram_text_color}">640 MB</b> <b data-el="bad_ram_text_color" style="color:${v.bad_ram_text_color}">96 MB</b></span>`:''}</div>`}
  const showClock=!UI.tog.hideclock,showBat=UI.tog.showbat;
+ const notif=(UI.notif||fg==='Notifications')?`<div class="notif" data-el="notif" style="background:${rgba(v.bg_color,15)};border-color:${v.notification_border_color}"><b><span data-el="notification_title_color" style="color:${v.notification_title_color}">Download finished</span><small data-el="notification_time_color" style="color:${v.notification_time_color}">now</small></b><span data-el="notification_text_color" style="color:${v.notification_text_color}">Theme pack was installed.</span></div>`:'';
  ov.style.background=rgba(v.bg_color,v.bg_alpha);
  for(const [p,k] of [['--h1','highlight_color_1'],['--h2','highlight_color_2'],['--d1','dynamic_logo_color_1'],['--d2','dynamic_logo_color_2']])ov.style.setProperty(p,v[k]);
- ov.innerHTML=`<div class="hd"><div class="logo" data-el="logo"><span style="color:${v.logo_color_1}">Ultra</span>${hand}</div><br><span class="ver" data-el="version" style="color:${v.version_text_color}">${UI.screen==='main'?'Ultrahand Overlay':sc.title}</span>
- <div class="stat">${showClock?`<span data-el="clock" style="color:${v.clock_color}">21:47</span>`:''}${showBat?`<span data-el="battery" style="color:${v.battery_color}">87%</span>`:''}</div></div>${sep}
- <div class="list">${rows}${tbl}</div>${sep}<div class="ft" data-el="footer" style="color:${v.text_color}"><span><b>B</b>Back</span><span><b>A</b>OK</span></div>`;
+ ov.innerHTML=`<div class="hd"><div class="logo" data-el="logo"><span style="color:${v.logo_color_1}">Ultra</span>${hand}</div><br><span class="ver" data-el="banner_version_text_color" style="color:${v.banner_version_text_color}">${UI.screen==='main'?'Ultrahand Overlay':sc.title}</span>
+ <div class="wid" data-el="widget" style="background:${rgba(v.widget_backdrop_color,v.widget_backdrop_alpha)};border-color:${v.widget_border_color}">${showClock?`<span class="clk" data-el="clock_color" style="color:${v.clock_color}">21:47</span>`:''}<span data-el="temperature_color" style="color:${v.temperature_color}">41°C</span>${showBat?`<span data-el="battery_color" style="color:${v.battery_color}">87%</span>`:''}</div></div>${sep('top_separator_color')}
+ <div class="list">${rows}${tbl}</div>${sep('bottom_separator_color')}<div class="ft"><span><b data-el="bottom_button_color" style="color:${v.bottom_button_color}">B</b><span data-el="bottom_text_color" style="color:${v.bottom_text_color}">Back</span></span><span><b data-el="bottom_button_color" style="color:${v.bottom_button_color}">A</b><span data-el="bottom_text_color" style="color:${v.bottom_text_color}">OK</span></span></div>${notif}`;
  ov.dataset.el='panel';
+ /* outline what the current setting paints */
+ const mk=UI.el&&EL[UI.el]?null:UI.key;
+ if(UI.pick){
+  if(UI.el&&UI.el!=='panel'){const t=UI.el==='selection'?ov.querySelector('.it.sel'):ov.querySelector(`[data-el="${UI.el}"]`);t?.classList.add('insp')}
+  else if(mk&&mk!=='bg_color')ov.querySelectorAll(`[data-el="${mk}"]`).forEach(x=>x.classList.add('insp'));
+ }
  const lst=ov.querySelector('.list'),se=lst.querySelector('.it.sel');lst.scrollTop=UI.scr?.[UI.screen]||0;if(se){const a=se.offsetTop-lst.offsetTop,b=a+se.offsetHeight;if(a<lst.scrollTop)lst.scrollTop=a;else if(b>lst.scrollTop+lst.clientHeight)lst.scrollTop=b-lst.clientHeight;(UI.scr||(UI.scr={}))[UI.screen]=lst.scrollTop}
- if(lst.scrollHeight>lst.clientHeight+2){const sb=document.createElement('div');const th=lst.clientHeight*lst.clientHeight/lst.scrollHeight;sb.className='sbar';sb.dataset.el='scrollbar';sb.style.cssText=`top:${lst.offsetTop+lst.scrollTop/lst.scrollHeight*lst.clientHeight}px;height:${th}px;background:${Date.now()-(UI.wall||0)<350?v.scrollbar_wall_color:v.scrollbar_color}`;ov.append(sb)}
- if(UI.pick&&UI.el){const t=UI.el==='selection'?ov.querySelector('.it.sel'):UI.el==='panel'?null:ov.querySelector(`[data-el="${UI.el}"]`);t?.classList.add('insp')}
+ {const f=lst.querySelector('.insp');if(f){const r=f.getBoundingClientRect(),L=lst.getBoundingClientRect();if(r.bottom>L.bottom)lst.scrollTop+=r.bottom-L.bottom+4;else if(r.top<L.top)lst.scrollTop-=L.top-r.top+4}}
+ if(lst.scrollHeight>lst.clientHeight+2){const sb=document.createElement('div');const th=lst.clientHeight*lst.clientHeight/lst.scrollHeight;sb.className='sbar';sb.dataset.el='scrollbar';const wall=Date.now()-(UI.wall||0)<350||UI.key==='scrollbar_wall_color';sb.style.cssText=`top:${lst.offsetTop+lst.scrollTop/lst.scrollHeight*lst.clientHeight}px;height:${th}px;background:${wall?v.scrollbar_wall_color:v.scrollbar_color}`;ov.append(sb)}
  document.querySelectorAll('#screens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===UI.screen));
 }
 
@@ -480,7 +583,7 @@ function activate(i){
  setTimeout(()=>{UI.flash=-1;if(r.go){UI.screen=r.go}preview()},200);
 }
 function inspect(el){
- if(!EL[el])return;UI.el=el;const[,keys,g]=EL[el];
+ const info=elInfo(el);if(!info)return;UI.el=EL[el]?el:null;const[,keys,g]=info;
  UI.key=keys.find(k=>KM[k].t===C)||keys[0];
  document.querySelectorAll('details.g[data-g]').forEach(d=>{if(d.dataset.g===g)d.open=true});
  renderAll();
@@ -490,11 +593,7 @@ function inspect(el){
 $('ov').addEventListener('click',e=>{
  const it=e.target.closest('.it');
  if(UI.pick){
-  if(it)UI.sel[UI.screen]=+it.dataset.i;
-  const t=e.target.closest('[data-el]');let el=t?.dataset.el||'panel';
-  if(t&&t.classList.contains('it'))el=t.classList.contains('sel')||it?'selection':el;
-  if(t&&!t.classList.contains('it')&&t.closest('.it')&&['text'].includes(el))el='selection';
-  inspect(el);
+  const t=e.target.closest('[data-el]');inspect(t?.dataset.el||'panel');
  }else if(it)activate(+it.dataset.i);
  $('screen').focus({preventScroll:true});
 });
@@ -502,8 +601,8 @@ $('ov').addEventListener('pointermove',e=>{
  if(!UI.pick)return;const t=e.target.closest('[data-el]');
  document.querySelectorAll('#ov .hov').forEach(x=>x!==t&&x.classList.remove('hov'));
  if(t&&t!==$('ov'))t.classList.add('hov');
- const el=t?(t.classList.contains('it')?'selection':t.dataset.el):'panel';
- $('hoverInfo').textContent=EL[el]?`${EL[el][0]} · click to edit`:'';
+ const info=elInfo(t?.dataset.el||'panel');
+ $('hoverInfo').textContent=info?`${info[0]} · click to edit`:'';
 });
 $('ov').addEventListener('pointerleave',()=>{document.querySelectorAll('#ov .hov').forEach(x=>x.classList.remove('hov'));$('hoverInfo').textContent=''});
 $('screen').addEventListener('keydown',e=>{
@@ -519,6 +618,8 @@ $('mPick').onclick=()=>setMode(true);$('mUse').onclick=()=>setMode(false);
 $('backdrop').onchange=e=>{$('game').className='game '+e.target.value};
 $('zoom').onchange=e=>{$('swWrap').style.setProperty('--z',e.target.value)};
 $('holdClick').onchange=e=>{UI.hold=e.target.checked;preview()};
+$('dynLogo').onchange=e=>{UI.dyn=e.target.checked;preview()};
+$('showNotif').onchange=e=>{UI.notif=e.target.checked;preview()};
 
 /* ---------- settings panel ---------- */
 const swatchBg=(h,a)=>a==null?h:`linear-gradient(${rgba(h,a)},${rgba(h,a)}),repeating-conic-gradient(#c8c8c8 0 25%,#fff 0 50%) 0 0/10px 10px`;
@@ -542,7 +643,7 @@ $('groups').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)retur
 function resetKey(k){const to=(S.base||DEF)[k]??DEF[k];if(S.v[k]===to){say(`${KM[k].label} is already at its starting value.`);return}S.v[k]=to;commit(`Reset ${KM[k].label}`);say(`${KM[k].label} reset.`)}
 
 function renderSettings(){
- const hl=UI.el&&EL[UI.el]?EL[UI.el][1]:[];
+ const hl=UI.el&&EL[UI.el]?EL[UI.el][1]:[];/* rows painted by the picked part */
  for(const [k,t] of K){
   const row=document.querySelector(`.row[data-k="${k}"]`),v=S.v[k];
   row.classList.toggle('act',k===UI.key);row.classList.toggle('hl',hl.includes(k)&&k!==UI.key);
@@ -556,14 +657,14 @@ function renderSettings(){
 
 /* ---------- colour editor ---------- */
 const effBg=()=>mix(S.v.bg_color,'#808080',S.v.bg_alpha);
-const CRK={text_color:4.5,info_text_color:3,version_text_color:3,on_text_color:3,off_text_color:3,inprogress_text_color:3,invalid_text_color:3,clock_color:3,battery_color:3,logo_color_1:3,selection_text_color:4.5,click_text_color:3};
-const crBg=k=>k==='selection_text_color'?(S.v.disable_selection_bg?effBg():mix(S.v.selection_bg_color,effBg(),S.v.selection_bg_alpha)):k==='click_text_color'?mix(S.v.click_color,effBg(),S.v.click_alpha):effBg();
+const CRK={text_color:4.5,overlay_text_color:4.5,package_text_color:4.5,selection_text_color:4.5,header_text_color:3,banner_version_text_color:3,overlay_version_text_color:3,package_version_text_color:3,ult_overlay_text_color:3,ult_package_text_color:3,on_text_color:3,off_text_color:3,inprogress_text_color:3,invalid_text_color:3,warning_text_color:3,clock_color:3,battery_color:3,logo_color_1:3,bottom_text_color:3,table_info_text_color:3,table_section_text_color:3,selection_value_text_color:3,click_text_color:3,notification_text_color:4.5};
+const crBg=k=>/^selection_/.test(k)?mix(S.v.selection_bg_color,effBg(),S.v.selection_bg_alpha):k==='click_text_color'?mix(S.v.click_color,effBg(),S.v.click_alpha):/^table_/.test(k)?mix(S.v.table_bg_color,effBg(),S.v.table_bg_alpha):/^notification_/.test(k)?S.v.bg_color:effBg();
 function renderEditor(){
  const k=UI.key,m=KM[k];
  if(m.t!==C){/* alpha/bool keys are edited in their rows */}
  const v=S.v[k],pa=PAIR[k];
  $('edName').textContent=m.label;$('edKey').textContent=k;$('edTip').textContent=m.tip;
- $('edEl').textContent=UI.el&&EL[UI.el]?`Editing: ${EL[UI.el][0]}`:'';
+ $('edEl').textContent=UI.el&&EL[UI.el]?`Editing: ${EL[UI.el][0]}`:`Group: ${KM[k].g}`;
  $('edSw').style.background=swatchBg(v,pa?S.v[pa]:null);
  const act=document.activeElement;
  if(act!==$('edPick'))$('edPick').value=v.toLowerCase();
@@ -619,13 +720,13 @@ if('EyeDropper' in window){$('eyedrop').hidden=false;$('eyedrop').onclick=async(
 $('genPal').onclick=()=>{
  const base=S.v[UI.key];let[h,s,l]=hslOf(base);s=Math.max(s,55);const acc=hsl2h(h,s,Math.min(70,Math.max(55,l)));
  const comp=hsl2h(h+180,s,72),ana=hsl2h(h+40,s,66);
- Object.assign(S.v,{bg_color:hsl2h(h,30,5),bg_alpha:14,separator_color:hsl2h(h,35,22),separator_alpha:12,text_color:hsl2h(h,40,94),version_text_color:hsl2h(h,18,62),info_text_color:acc,on_text_color:ana,off_text_color:hsl2h(h,12,52),inprogress_text_color:'#FFD84D',invalid_text_color:'#FF4D5E',selection_text_color:'#FFFFFF',selection_bg_color:hsl2h(h,45,14),selection_bg_alpha:12,highlight_color_1:acc,highlight_color_2:comp,highlight_color_3:'#FFD84D',highlight_color_4:'#FF4D5E',trackbar_empty_color:hsl2h(h,30,24),trackbar_full_color:acc,trackbar_slider_color:hsl2h(h,40,94),trackbar_slider_border_color:hsl2h(h,35,30),trackbar_slider_malleable_color:comp,scrollbar_color:hsl2h(h,30,40),scrollbar_wall_color:'#FF4D5E',click_color:hsl2h(h,s,45),click_alpha:9,click_text_color:'#FFFFFF',clock_color:ana,battery_color:acc,table_bg_color:hsl2h(h,35,9),table_bg_alpha:12,logo_color_1:hsl2h(h,40,94),logo_color_2:acc,dynamic_logo_color_1:acc,dynamic_logo_color_2:comp});
- S.preset=null;commit(`Generated palette from ${base}`);say(`Built a matching theme around ${base}. Undo if you don’t like it.`);
+ S.v=fromPal(pal(hsl2h(h,30,5),14,hsl2h(h,40,94),hsl2h(h,18,62),acc,comp,hsl2h(h,45,14),12,'#FFFFFF',hsl2h(h,35,22),ana,hsl2h(h,12,52),'#FFD84D','#FF4D5E',hsl2h(h,s,45),hsl2h(h,35,9)));
+ S.preset=null;commit(`Generated palette from ${base}`);say(`Built a matching theme around ${base} for all ${K.length} settings. Undo if you don’t like it.`);
 };
 
 /* ---------- presets & library ---------- */
-const thumb=v=>`<div class="th"><div style="background:${rgba(v.bg_color,Math.max(v.bg_alpha,11))}"><i style="width:60%;background:${v.logo_color_1}"></i><i style="background:${rgba(v.separator_color,15)};height:1px"></i><i style="width:80%;background:${v.text_color};opacity:.85"></i><i class="s" style="background:${v.disable_selection_bg?'transparent':rgba(v.selection_bg_color,v.selection_bg_alpha)};box-shadow:inset 0 0 0 1.5px ${v.highlight_color_1}"></i><i style="width:70%;background:${v.text_color};opacity:.85"></i><i style="width:40%;background:${v.info_text_color}"></i></div></div>`;
-const strip=v=>`<span class="strip">${['bg_color','highlight_color_1','highlight_color_2','info_text_color','text_color'].map(k=>`<s style="background:${v[k]}"></s>`).join('')}</span>`;
+const thumb=v=>`<div class="th"><div style="background:${rgba(v.bg_color,Math.max(v.bg_alpha,11))}"><i style="width:60%;background:${v.logo_color_1}"></i><i style="background:${rgba(v.separator_color,15)};height:1px"></i><i style="width:80%;background:${v.text_color};opacity:.85"></i><i class="s" style="background:${rgba(v.selection_bg_color,v.selection_bg_alpha)};box-shadow:inset 0 0 0 1.5px ${v.highlight_color_1}"></i><i style="width:70%;background:${v.text_color};opacity:.85"></i><i style="width:40%;background:${v.on_text_color}"></i></div></div>`;
+const strip=v=>`<span class="strip">${['bg_color','highlight_color_1','highlight_color_2','on_text_color','text_color'].map(k=>`<s style="background:${v[k]}"></s>`).join('')}</span>`;
 function renderPresets(){
  $('presets').innerHTML=PRESETS.map(([n,d,v])=>`<button class="pc" data-p="${esc(n)}" aria-pressed="${S.preset===n}">${thumb(v)}${strip(v)}<b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('');
  const items=Object.entries(lib).sort((a,b)=>b[1].t-a[1].t);
@@ -690,12 +791,14 @@ function renderAll(){
 
 /* ---------- import ---------- */
 function importText(txt,label){
- const v={...DEF},extra=[];let hit=0;
+ const v={...DEF},extra=[];let hit=0,fixed=0;
  for(let line of txt.split(/\r?\n/)){
   line=line.trim();if(!line||line[0]===';'||line[0]==='['||(line[0]==='#'&&!line.includes('=')))continue;
   const m=line.match(/^([A-Za-z0-9_]+)\s*=\s*(.*)$/);if(!m)continue;
   const k=m[1],val=m[2].trim();
   if(k==='trackbar_color'){let h=val.startsWith('#')?val:'#'+val;if(okHex(h)){v.scrollbar_color=h.toUpperCase();hit++}continue}
+  if(OLD[k]){let h=val.startsWith('#')?val:'#'+val;if(okHex(h)){OLD[k].forEach(n=>v[n]=h.toUpperCase());hit++;fixed++}continue}
+  if(k==='disable_selection_bg'||k==='disable_colorful_logo'){fixed++;continue}
   if(!KM[k]){extra.push([k,val]);continue}
   const t=KM[k].t;
   if(t===C){let h=val.startsWith('#')?val:'#'+val;if(/^#[0-9a-f]{3}$/i.test(h))h='#'+[...h.slice(1)].map(c=>c+c).join('');if(okHex(h)){v[k]=h.toUpperCase();hit++}}
@@ -704,7 +807,7 @@ function importText(txt,label){
  }
  if(!hit&&!extra.length){say('No theme settings found in that text.');return}
  S={id:uid(),name:label||S.name,v,extra,base:{...v},preset:null};commit(`Imported ${label||'pasted theme'}`);
- say(`Imported ${hit} settings${extra.length?`, kept ${extra.length} extra`:''}. Missing ones use Ultrahand defaults.`);
+ say(`Imported ${hit} settings${extra.length?`, kept ${extra.length} extra`:''}${fixed?`, updated or dropped ${fixed} outdated name${fixed>1?'s':''}`:''}. Missing ones use Ultrahand defaults.`);
 }
 $('doImport').onclick=()=>importText($('paste').value);
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;importText(await f.text(),f.name.replace(/\.[^.]+$/,''));e.target.value=''});
@@ -760,7 +863,7 @@ $('themeBtn').onclick=()=>{mode=mode==='light'?'dark':'light';ls.set('uh2-mode2'
 function start(d){
  if(d&&d.S&&d.S.v){S=d.S;if(d.UI)Object.assign(UI,d.UI,{flash:-1})}
  else{const dr=ls.get('uh2-draft',null);if(dr&&dr.v)S={...S,...dr,v:{...DEF,...migrate(dr.v)},base:{...DEF,...migrate(dr.base||dr.v)}};
-  else{const old=ls.get('uh-theme',null);if(old&&old.v)S={...S,name:old.name||S.name,v:{...DEF,...old.v},extra:old.extra||[],base:{...DEF,...old.v},preset:old.preset||null}}}
+  else{const old=ls.get('uh-theme',null);if(old&&old.v)S={...S,name:old.name||S.name,v:{...DEF,...migrate(old.v)},extra:old.extra||[],base:{...DEF,...migrate(old.v)},preset:old.preset||null}}}
  H=[{label:'Opened studio',t:Date.now(),s:JSON.stringify(S)}];ptr=0;
  setMode(UI.pick);renderAll();
 }
