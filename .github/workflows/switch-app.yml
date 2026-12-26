@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['switch-app/**', '.github/workflows/switch-app.yml']
-    tags: ['switch-v*']
+  release:
+    types: [published]
   pull_request:
     paths: ['switch-app/**']
   workflow_dispatch:
@@ -35,12 +36,12 @@ jobs:
           name: UltrahandThemeStudio-nro
           path: switch-app/UltrahandThemeStudio.nro
 
-      - name: Attach to a release (tags only)
-        if: startsWith(github.ref, 'refs/tags/switch-v')
+      - name: Attach to the release
+        if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'switch-v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name }}
           files: switch-app/UltrahandThemeStudio.nro
-          prerelease: ${{ contains(github.ref_name, 'beta') }}
           body: |
             Ultrahand Theme Studio for Nintendo Switch.
             Copy UltrahandThemeStudio.nro to /switch/ on your SD card and open it from the Homebrew Menu.
@@ -69,6 +70,18 @@ jobs:
           if git diff --cached --quiet; then echo "The .nro hasn't changed."; exit 0; fi
           git commit -m "Update UltrahandThemeStudio.nro on the website [skip ci]"
           git push
+
+      - name: Attach to the newest Switch release if it has no .nro yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 30 --json tagName --jq '[.[] | select(.tagName | startswith("switch-v"))][0].tagName // ""')
+          if [ -z "$tag" ]; then echo "No Switch release yet."; exit 0; fi
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx UltrahandThemeStudio.nro; then
+            echo "$tag already has the .nro."
+          else
+            gh release upload "$tag" downloads/UltrahandThemeStudio.nro -R "$GITHUB_REPOSITORY"
+          fi
 
       - name: Rebuild the website
         env:
