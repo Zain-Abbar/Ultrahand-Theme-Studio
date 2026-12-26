@@ -6,7 +6,7 @@ Make and edit Ultrahand Overlay themes right on your modded Nintendo Switch. Thi
 
 ## Install
 
-1. Download `UltrahandThemeStudio.nro` from the [Releases page](https://github.com/Zain-Abbar/Ultrahand-Theme-Studio/releases).
+1. Download [`UltrahandThemeStudio.nro`](https://zain-abbar.github.io/Ultrahand-Theme-Studio/downloads/UltrahandThemeStudio.nro) from the website. It's rebuilt automatically whenever the app changes.
 2. Copy it to `/switch/` on your SD card.
 3. Open it from the Homebrew Menu. Launching through a game (holding R) gives it the most memory, but album mode works too.
 

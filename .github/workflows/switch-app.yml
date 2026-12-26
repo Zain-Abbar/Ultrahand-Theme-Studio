@@ -44,3 +44,33 @@ jobs:
           body: |
             Ultrahand Theme Studio for Nintendo Switch.
             Copy UltrahandThemeStudio.nro to /switch/ on your SD card and open it from the Homebrew Menu.
+
+  publish:
+    # Put the latest .nro on the website so anyone can download it without a GitHub account.
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: UltrahandThemeStudio-nro
+          path: downloads
+
+      - name: Commit the .nro to the website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/UltrahandThemeStudio.nro
+          if git diff --cached --quiet; then echo "The .nro hasn't changed."; exit 0; fi
+          git commit -m "Update UltrahandThemeStudio.nro on the website [skip ci]"
+          git push
+
+      - name: Rebuild the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will pick it up on the next build."

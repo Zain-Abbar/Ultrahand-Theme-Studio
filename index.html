@@ -33,13 +33,24 @@ input[type=text],input[type=number],textarea,select{min-height:40px;padding:6px 
 .gh:hover .ghtip,.gh:focus-visible .ghtip,.gh:active .ghtip{opacity:1;transform:none}
 .credit{font-size:12px!important;font-weight:600;color:var(--ink)!important;margin-top:2px!important}
 #themeBtn{display:inline-flex;align-items:center;gap:8px}
+.nro{position:relative}
+.nro summary{list-style:none;cursor:pointer;min-height:40px;padding:0 14px;border-radius:var(--r);background:var(--acc);color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.nro summary::-webkit-details-marker{display:none}
+.nro summary:hover{filter:brightness(1.08)}
+.nrobox{position:absolute;right:0;top:calc(100% + 8px);width:min(340px,calc(100vw - 32px));background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);z-index:40;font-size:14px}
+.nrobox p{margin:4px 0 12px;color:var(--mute);font-size:13px}
+.nrobox ol{margin:12px 0;padding-left:20px;display:grid;gap:4px}
+.nrodl{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--r);background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.nrosrc{color:var(--ink);font-size:13px}
+.nro summary,#themeBtn,.pill{white-space:nowrap}
+@media(max-width:600px){.nrobox{left:0;right:auto}#themeBtn,.nro summary{padding:0 12px}}
 #themeIco{width:14px;height:14px;border-radius:50%;background:var(--ink);box-shadow:inset -4px -2px 0 0 var(--pane)}
 .disc{margin:0;padding:6px 24px 8px;font-size:12px;color:var(--mute);background:var(--pane);text-align:center}
 @media(max-width:900px){.app{height:auto;display:block}}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--pane)}
 header h1{font-size:22px}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
-.hr{display:flex;gap:8px;align-items:center}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .pill.dirty i{background:var(--warn)}
@@ -47,7 +58,13 @@ header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 <div class="app">
 <header>
   <div><h1>Ultrahand theme studio</h1><p>Click anything in the preview to edit it. Export a ready-to-copy theme for your SD card.</p><p class="credit">Made by Claude Pro and <a class="gh" href="https://github.com/Zain-Abbar" target="_blank" rel="noopener">Zain Abbar<span class="ghtip" role="tooltip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>GitHub · github.com/Zain-Abbar</span></a></p></div>
-  <div class="hr"><button id="themeBtn" aria-label="Switch light or dark mode"><span id="themeIco" aria-hidden="true"></span><span id="themeTxt">Dark mode</span></button><span class="pill" id="savePill"><i></i><span>Saved</span></span><button id="install" hidden>Install as app</button></div>
+  <div class="hr"><details class="nro"><summary>Get the Switch app</summary><div class="nrobox">
+    <b>Ultrahand Theme Studio for Switch</b>
+    <p>Edit every theme colour right on your console and apply it with one button.</p>
+    <a class="nrodl" href="https://zain-abbar.github.io/Ultrahand-Theme-Studio/downloads/UltrahandThemeStudio.nro" download>Download UltrahandThemeStudio.nro</a>
+    <ol><li>Copy the .nro to <code>/switch/</code> on your SD card.</li><li>Open it from the Homebrew Menu.</li><li>Press <b>Y</b> to apply your theme to Ultrahand.</li></ol>
+    <a class="nrosrc" href="https://github.com/Zain-Abbar/Ultrahand-Theme-Studio/tree/main/switch-app" target="_blank" rel="noopener">Controls, details and source code</a>
+  </div></details><button id="themeBtn" aria-label="Switch light or dark mode"><span id="themeIco" aria-hidden="true"></span><span id="themeTxt">Dark mode</span></button><span class="pill" id="savePill"><i></i><span>Saved</span></span><button id="install" hidden>Install as app</button></div>
 </header>
 
 <style>

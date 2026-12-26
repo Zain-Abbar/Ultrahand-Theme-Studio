@@ -10,7 +10,7 @@ It runs in your browser, so it works on Windows, macOS, Linux, ChromeOS, and eve
 
 ## Now on your Switch too
 
-There's also a **Switch app** that edits every Ultrahand theme setting right on the console and applies it with one button. Get `UltrahandThemeStudio.nro` from the [Releases page](https://github.com/Zain-Abbar/Ultrahand-Theme-Studio/releases), and see [switch-app/](switch-app/) for details.
+There's also a **Switch app** that edits every Ultrahand theme setting right on the console and applies it with one button. Download `UltrahandThemeStudio.nro` [straight from the website](https://zain-abbar.github.io/Ultrahand-Theme-Studio/downloads/UltrahandThemeStudio.nro) (there's also a **Get the Switch app** button in the studio), and see [switch-app/](switch-app/) for details.
 
 ## Features
 
